@@ -148,7 +148,8 @@ const pages = {
     character: 'character.html',
     story: 'story.html',
     anniversary: 'anniversary.html',
-    cake: 'cake.html'
+    cake: 'cake.html',
+    gallery: 'gallery.html'
 };
 
 function openPage(name, push){

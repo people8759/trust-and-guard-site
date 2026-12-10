@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>回憶錄 | Trust and Guard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Iansui&family=Noto+Sans+TC:wght@300;400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/character.css?v=6">
+    <link rel="stylesheet" href="css/gallery.css?v=1">
+</head>
+<body>
+<main class="page" id="page">
+
+    <section class="view" id="viewAlbums">
+        <header class="topbar">
+            <a class="back" href="index.html">←</a>
+            <span class="kicker">GALLERY</span>
+            <span class="page-title">回憶錄</span>
+        </header>
+
+        <section class="head">
+            <p class="head-kicker">GALLERY</p>
+            <h1 class="head-title">回憶錄</h1>
+        </section>
+
+        <section class="list-wrap">
+            <h2 class="list-title"><span class="cn">全部相簿</span><span class="en">All albums</span></h2>
+            <div class="albums" id="albums"></div>
+        </section>
+
+        <footer class="foot">
+            <a href="index.html">← 回到首頁</a>
+            <small>此網頁為同人作品，角色版權屬鷹角網路所有</small>
+        </footer>
+    </section>
+
+    <section class="view" id="viewAlbum" hidden>
+        <header class="topbar">
+            <a class="back" href="#" data-act="albums">←</a>
+            <span class="kicker" id="albumKicker"></span>
+            <span class="page-title">回憶錄</span>
+        </header>
+
+        <section class="head">
+            <p class="head-kicker" id="albumKicker2"></p>
+            <h1 class="head-title album-title" id="albumTitle"></h1>
+            <p class="meta"><span class="num" id="albumCount"></span><span class="lb">PHOTOS</span></p>
+        </section>
+
+        <section class="g-grid" id="grid"></section>
+
+        <footer class="foot">
+            <a href="#" data-act="albums">← 回到相簿</a>
+            <small>此網頁為同人作品，角色版權屬鷹角網路所有</small>
+        </footer>
+    </section>
+
+</main>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="圖片檢視" hidden>
+    <div class="v-page">
+        <header class="topbar">
+            <button class="back" id="vClose" type="button" aria-label="關閉">×</button>
+            <span class="kicker" id="vKicker"></span>
+            <span class="page-title" id="vTitle"></span>
+        </header>
+
+        <div class="v-stage" id="vStage">
+            <div class="v-fit" id="vFit">
+                <img id="vImg" alt="">
+                <div class="pic-credit" id="vCredit" hidden>
+                    <span class="lb">ARTIST</span>
+                    <span class="nm" id="vArtist"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="v-controls">
+            <button class="v-nav" id="vPrev" type="button" aria-label="上一張">
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M7 1L1 7L7 13" stroke="#d9c7a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="v-count"><span class="cur" id="vCur"></span><span class="tot" id="vTot"></span></div>
+            <button class="v-nav" id="vNext" type="button" aria-label="下一張">
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1L7 7L1 13" stroke="#d9c7a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+
+        <div class="v-strip" id="vStrip"><div class="v-strip-in" id="vStripIn"></div></div>
+    </div>
+</div>
+
+<audio id="bgm" src="audio/theme.mp3" loop preload="none"></audio>
+<script src="js/gallery.js?v=1"></script>
+</body>
+</html>

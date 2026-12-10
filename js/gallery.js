@@ -1,0 +1,383 @@
+const MIN_R = 0.6;
+const MAX_R = 2;
+const FULL_SUM = 2.04;
+
+const pad2 = n => String(n).padStart(2, '0');
+const pad3 = n => String(n).padStart(3, '0');
+const bigSrc = n => 'images/gallery/' + pad3(n) + '.jpg';
+const thumbSrc = n => 'images/gallery/t/' + pad3(n) + '.jpg';
+
+const viewAlbums = document.getElementById('viewAlbums');
+const viewAlbum = document.getElementById('viewAlbum');
+const albumsEl = document.getElementById('albums');
+const gridEl = document.getElementById('grid');
+const albumKicker = document.getElementById('albumKicker');
+const albumKicker2 = document.getElementById('albumKicker2');
+const albumTitle = document.getElementById('albumTitle');
+const albumCount = document.getElementById('albumCount');
+
+const viewer = document.getElementById('viewer');
+const vKicker = document.getElementById('vKicker');
+const vTitle = document.getElementById('vTitle');
+const vStage = document.getElementById('vStage');
+const vFit = document.getElementById('vFit');
+const vImg = document.getElementById('vImg');
+const vCredit = document.getElementById('vCredit');
+const vArtist = document.getElementById('vArtist');
+const vCur = document.getElementById('vCur');
+const vTot = document.getElementById('vTot');
+const vStrip = document.getElementById('vStrip');
+const vStripIn = document.getElementById('vStripIn');
+
+let albums = [];
+let curAlbum = null;
+let curIndex = 0;
+let viewerOpen = false;
+let viewerFor = null;
+let listScroll = 0;
+let thumbs = [];
+
+function el(tag, cls, text){
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function makeImg(src, onLoad){
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.addEventListener('load', () => onLoad(img));
+    img.src = src;
+    return img;
+}
+
+function renderAlbums(){
+    albumsEl.innerHTML = '';
+    let group = null;
+    let box = null;
+    albums.forEach(a => {
+        if (a.group !== group) {
+            if (group !== null) albumsEl.appendChild(el('div', 'alb-line'));
+            box = el('div', 'alb-group');
+            albumsEl.appendChild(box);
+            group = a.group;
+        }
+        box.appendChild(makeAlbum(a));
+    });
+}
+
+function makeAlbum(a){
+    const btn = el('button', 'alb');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', a.title + '，' + a.images.length + ' 張');
+
+    const cover = el('span', 'alb-cover');
+    cover.appendChild(el('i', 'b2'));
+    cover.appendChild(el('i', 'b1'));
+    const front = el('span', 'front');
+    const img = new Image();
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.style.objectPosition = a.focus || '50% 50%';
+    img.src = thumbSrc(a.cover);
+    front.appendChild(img);
+    cover.appendChild(front);
+    btn.appendChild(cover);
+
+    const info = el('span', 'alb-info');
+    info.appendChild(el('span', 'alb-idx', 'ALBUM ' + pad2(a.id)));
+    info.appendChild(el('span', 'alb-ttl', a.title));
+    const cnt = el('span', 'alb-cnt');
+    cnt.appendChild(el('b', '', String(a.images.length)));
+    cnt.appendChild(el('em', '', 'PHOTOS'));
+    info.appendChild(cnt);
+    btn.appendChild(info);
+
+    btn.addEventListener('click', () => go('#a' + a.id));
+    return btn;
+}
+
+function groupRows(list){
+    const rows = [];
+    let cur = [];
+    let sum = 0;
+    list.forEach((im, i) => {
+        const r = Math.min(MAX_R, Math.max(MIN_R, im.w / im.h));
+        cur.push({ im, i, r });
+        sum += r;
+        if (cur.length === 3 || sum >= FULL_SUM) {
+            rows.push({ items: cur, full: true });
+            cur = [];
+            sum = 0;
+        }
+    });
+    if (cur.length) rows.push({ items: cur, full: false });
+    return rows;
+}
+
+function renderAlbum(a){
+    curAlbum = a;
+    const tag = 'ALBUM ' + pad2(a.id);
+    albumKicker.textContent = tag;
+    albumKicker2.textContent = tag;
+    albumTitle.textContent = a.title;
+    albumCount.textContent = String(a.images.length);
+
+    gridEl.innerHTML = '';
+    groupRows(a.images).forEach(row => {
+        const rowEl = el('div', row.full ? 'g-row' : 'g-row part');
+        row.items.forEach(({ im, i, r }) => {
+            const tile = el('button', 'g-tile');
+            tile.type = 'button';
+            tile.style.setProperty('--r', r.toFixed(4));
+            tile.setAttribute('aria-label', '第 ' + (i + 1) + ' 張');
+            const img = new Image();
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.addEventListener('load', () => img.classList.add('on'));
+            img.src = thumbSrc(im.n);
+            tile.appendChild(img);
+            tile.addEventListener('click', () => go('#a' + a.id + '/' + (i + 1)));
+            rowEl.appendChild(tile);
+        });
+        gridEl.appendChild(rowEl);
+    });
+}
+
+function parseHash(){
+    const m = location.hash.match(/^#a(\d+)(?:\/(\d+))?$/);
+    if (!m) return { album: null, pos: 0 };
+    const album = albums.find(x => x.id === Number(m[1]));
+    if (!album) return { album: null, pos: 0 };
+    let pos = m[2] ? Number(m[2]) : 0;
+    if (pos < 1 || pos > album.images.length) pos = 0;
+    return { album, pos };
+}
+
+function route(){
+    const { album, pos } = parseHash();
+    if (!album) {
+        closeViewerUI();
+        showAlbums();
+        return;
+    }
+    showAlbum(album);
+    if (pos) openViewer(pos - 1);
+    else closeViewerUI();
+}
+
+function showAlbums(){
+    if (!viewAlbums.hidden) return;
+    viewAlbum.hidden = true;
+    viewAlbums.hidden = false;
+    window.scrollTo(0, listScroll);
+}
+
+function showAlbum(a){
+    const fromList = !viewAlbums.hidden;
+    if (fromList) listScroll = window.scrollY;
+    const changed = curAlbum !== a;
+    if (changed) renderAlbum(a);
+    viewAlbums.hidden = true;
+    viewAlbum.hidden = false;
+    if (fromList || changed) window.scrollTo(0, 0);
+}
+
+function go(hash){
+    history.pushState({ g: 1 }, '', hash);
+    route();
+}
+
+function back(){
+    if (history.state && history.state.g) {
+        history.back();
+        return;
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    route();
+}
+
+function closeViewer(){
+    if (history.state && history.state.g) {
+        history.back();
+        return;
+    }
+    history.replaceState(null, '', '#a' + curAlbum.id);
+    route();
+}
+
+function layoutFit(){
+    const im = curAlbum.images[curIndex];
+    const s = Math.min(vStage.clientWidth / im.w, vStage.clientHeight / im.h);
+    vFit.style.width = Math.round(im.w * s) + 'px';
+    vFit.style.height = Math.round(im.h * s) + 'px';
+}
+
+function buildStrip(){
+    vStripIn.innerHTML = '';
+    thumbs = curAlbum.images.map((im, i) => {
+        const btn = el('button', 'v-thumb');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', '第 ' + (i + 1) + ' 張');
+        const img = new Image();
+        img.alt = '';
+        img.loading = 'lazy';
+        img.src = thumbSrc(im.n);
+        btn.appendChild(img);
+        btn.addEventListener('click', () => goPhoto(i));
+        vStripIn.appendChild(btn);
+        return btn;
+    });
+}
+
+function markStrip(instant){
+    thumbs.forEach((t, i) => t.classList.toggle('on', i === curIndex));
+    const t = thumbs[curIndex];
+    if (!t) return;
+    const tr = t.getBoundingClientRect();
+    const sr = vStrip.getBoundingClientRect();
+    vStrip.scrollBy({ left: tr.left - sr.left - (sr.width - tr.width) / 2, behavior: instant ? 'auto' : 'smooth' });
+}
+
+function showPhoto(){
+    const im = curAlbum.images[curIndex];
+    vCur.textContent = pad2(curIndex + 1);
+    layoutFit();
+    if (im.artist) {
+        vArtist.textContent = im.artist;
+        vCredit.hidden = false;
+    } else {
+        vCredit.hidden = true;
+    }
+
+    vImg.classList.remove('on');
+    vImg.onload = () => vImg.classList.add('on');
+    vImg.src = thumbSrc(im.n);
+
+    const n = im.n;
+    makeImg(bigSrc(n), () => {
+        if (curAlbum.images[curIndex].n === n) vImg.src = bigSrc(n);
+    });
+
+    const len = curAlbum.images.length;
+    [curIndex + 1, curIndex - 1].forEach(k => makeImg(bigSrc(curAlbum.images[(k + len) % len].n), () => {}));
+}
+
+function openViewer(i){
+    curIndex = i;
+    const rebuild = !viewerOpen || viewerFor !== curAlbum;
+    if (rebuild) {
+        viewerOpen = true;
+        viewerFor = curAlbum;
+        viewer.hidden = false;
+        document.body.classList.add('viewing');
+        vKicker.textContent = 'ALBUM ' + pad2(curAlbum.id);
+        vTitle.textContent = curAlbum.title;
+        vTot.textContent = '/ ' + curAlbum.images.length;
+        buildStrip();
+    }
+    showPhoto();
+    markStrip(rebuild);
+}
+
+function closeViewerUI(){
+    if (!viewerOpen) return;
+    viewerOpen = false;
+    viewer.hidden = true;
+    document.body.classList.remove('viewing');
+}
+
+function goPhoto(i){
+    const len = curAlbum.images.length;
+    const next = (i + len) % len;
+    history.replaceState(history.state, '', '#a' + curAlbum.id + '/' + (next + 1));
+    curIndex = next;
+    showPhoto();
+    markStrip(false);
+}
+
+document.getElementById('vClose').addEventListener('click', closeViewer);
+document.getElementById('vPrev').addEventListener('click', () => goPhoto(curIndex - 1));
+document.getElementById('vNext').addEventListener('click', () => goPhoto(curIndex + 1));
+
+document.querySelectorAll('[data-act="albums"]').forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        back();
+    });
+});
+
+document.addEventListener('keydown', e => {
+    if (!viewerOpen) return;
+    if (e.key === 'Escape') closeViewer();
+    else if (e.key === 'ArrowLeft') goPhoto(curIndex - 1);
+    else if (e.key === 'ArrowRight') goPhoto(curIndex + 1);
+});
+
+let swipeX = 0;
+let swipeY = 0;
+let swipeId = null;
+vStage.addEventListener('pointerdown', e => {
+    swipeX = e.clientX;
+    swipeY = e.clientY;
+    swipeId = e.pointerId;
+});
+vStage.addEventListener('pointerup', e => {
+    if (e.pointerId !== swipeId) return;
+    swipeId = null;
+    const dx = e.clientX - swipeX;
+    const dy = e.clientY - swipeY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) goPhoto(curIndex + (dx < 0 ? 1 : -1));
+});
+vStage.addEventListener('pointercancel', () => { swipeId = null; });
+
+window.addEventListener('resize', () => {
+    if (viewerOpen) layoutFit();
+});
+window.addEventListener('popstate', route);
+
+fetch('data/gallery.json')
+    .then(res => res.json())
+    .then(data => {
+        albums = data.albums;
+        renderAlbums();
+        route();
+    })
+    .catch(() => {
+        albumsEl.appendChild(el('p', 'alb-error', '相簿讀取失敗，請重新整理頁面再試一次。'));
+    });
+
+const bgm = document.getElementById('bgm');
+bgm.volume = 0.5;
+
+if (window.parent === window && localStorage.getItem('bgmOn') === '1') {
+    bgm.currentTime = parseFloat(localStorage.getItem('bgmTime')) || 0;
+
+    const resume = () => {
+        bgm.play().catch(() => {});
+        window.removeEventListener('pointerdown', resume);
+        window.removeEventListener('keydown', resume);
+    };
+
+    bgm.play().catch(() => {
+        window.addEventListener('pointerdown', resume);
+        window.addEventListener('keydown', resume);
+    });
+}
+
+window.addEventListener('pagehide', () => {
+    if (!bgm.paused) localStorage.setItem('bgmTime', bgm.currentTime);
+});
+
+if (window.parent !== window) {
+    document.querySelectorAll('a[href="index.html"]').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            parent.postMessage('close-page', location.origin);
+        });
+    });
+}
