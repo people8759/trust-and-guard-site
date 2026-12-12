@@ -6,13 +6,18 @@ const pad2 = n => String(n).padStart(2, '0');
 const pad3 = n => String(n).padStart(3, '0');
 const bigSrc = n => 'images/gallery/' + pad3(n) + '.jpg';
 const thumbSrc = n => 'images/gallery/t/' + pad3(n) + '.jpg';
+const sheetBig = n => 'images/worlds/' + n + '.jpg';
+const sheetThumb = n => 'images/worlds/t/' + n + '.jpg';
 
 const viewIntro = document.getElementById('viewIntro');
+const viewWorlds = document.getElementById('viewWorlds');
 const viewAlbums = document.getElementById('viewAlbums');
 const viewAlbum = document.getElementById('viewAlbum');
 const goAlbums = document.getElementById('goAlbums');
+const goWorlds = document.getElementById('goWorlds');
 const statAlbums = document.getElementById('statAlbums');
 const statPhotos = document.getElementById('statPhotos');
+const statSheets = document.getElementById('statSheets');
 const albumsEl = document.getElementById('albums');
 const gridEl = document.getElementById('grid');
 const albumKicker = document.getElementById('albumKicker');
@@ -33,6 +38,25 @@ const vTot = document.getElementById('vTot');
 const vStrip = document.getElementById('vStrip');
 const vStripIn = document.getElementById('vStripIn');
 
+const sheetEl = document.getElementById('sheet');
+const sKicker = document.getElementById('sKicker');
+const sTitle = document.getElementById('sTitle');
+const sStage = document.getElementById('sStage');
+const sScroll = document.getElementById('sScroll');
+const sImg = document.getElementById('sImg');
+const sZoom = document.getElementById('sZoom');
+const sZoomIcon = document.getElementById('sZoomIcon');
+const sZoomText = document.getElementById('sZoomText');
+const sCur = document.getElementById('sCur');
+const sTot = document.getElementById('sTot');
+const sStripIn = document.getElementById('sStripIn');
+
+let sheets = [];
+let sIndex = 0;
+let sheetOpen = false;
+let zoomed = false;
+let sThumbs = [];
+
 let albums = [];
 let curAlbum = null;
 let curIndex = 0;
@@ -40,12 +64,12 @@ let viewerOpen = false;
 let viewerFor = null;
 let thumbs = [];
 
-const VIEWS = { intro: viewIntro, albums: viewAlbums, album: viewAlbum };
-const DEPTH = { intro: 0, albums: 1, album: 2 };
+const VIEWS = { intro: viewIntro, worlds: viewWorlds, albums: viewAlbums, album: viewAlbum };
+const DEPTH = { intro: 0, worlds: 1, albums: 1, album: 2 };
 const scrolls = {};
 let curView = 'intro';
 
-if (/^#(albums|a\d)/.test(location.hash)) {
+if (/^#(albums|worlds|a\d)/.test(location.hash)) {
     viewIntro.hidden = true;
     curView = null;
 }
@@ -162,14 +186,20 @@ function renderAlbum(a){
 }
 
 function parseHash(){
-    if (location.hash === '#albums') return { view: 'albums', album: null, pos: 0 };
+    if (location.hash === '#albums') return { view: 'albums', album: null, pos: 0, sheet: 0 };
+    const w = location.hash.match(/^#worlds(?:\/(\d+))?$/);
+    if (w) {
+        let sheet = w[1] ? Number(w[1]) : 0;
+        if (sheet < 1 || sheet > sheets.length) sheet = 0;
+        return { view: 'worlds', album: null, pos: 0, sheet };
+    }
     const m = location.hash.match(/^#a(\d+)(?:\/(\d+))?$/);
-    if (!m) return { view: 'intro', album: null, pos: 0 };
+    if (!m) return { view: 'intro', album: null, pos: 0, sheet: 0 };
     const album = albums.find(x => x.id === Number(m[1]));
-    if (!album) return { view: 'intro', album: null, pos: 0 };
+    if (!album) return { view: 'intro', album: null, pos: 0, sheet: 0 };
     let pos = m[2] ? Number(m[2]) : 0;
     if (pos < 1 || pos > album.images.length) pos = 0;
-    return { view: 'album', album, pos };
+    return { view: 'album', album, pos, sheet: 0 };
 }
 
 function showView(name){
@@ -186,10 +216,12 @@ function showView(name){
 }
 
 function route(){
-    const { view, album, pos } = parseHash();
+    const { view, album, pos, sheet } = parseHash();
+    if (!sheet) closeSheetUI();
     if (view !== 'album') {
         closeViewerUI();
         showView(view);
+        if (sheet) openSheet(sheet - 1);
         return;
     }
     const changed = curAlbum !== album;
@@ -222,6 +254,107 @@ function closeViewer(){
     }
     history.replaceState(null, '', '#a' + curAlbum.id);
     route();
+}
+
+function closeSheet(){
+    if (history.state && history.state.g) {
+        history.back();
+        return;
+    }
+    history.replaceState(null, '', '#worlds');
+    route();
+}
+
+function updateMore(){
+    sStage.classList.toggle('more', sScroll.scrollTop + sScroll.clientHeight < sScroll.scrollHeight - 6);
+}
+
+function setZoom(on, fx, fy){
+    if (fx === undefined) {
+        if (on === zoomed) return;
+        fx = (sScroll.scrollLeft + sScroll.clientWidth / 2) / sScroll.scrollWidth;
+        fy = (sScroll.scrollTop + sScroll.clientHeight / 2) / sScroll.scrollHeight;
+    }
+    zoomed = on;
+    sStage.classList.toggle('zoom', on);
+    sZoomIcon.textContent = on ? '−' : '+';
+    sZoomText.textContent = on ? '縮小' : '放大';
+    sZoom.setAttribute('aria-label', on ? '縮小' : '放大');
+    sScroll.scrollLeft = fx * sScroll.scrollWidth - sScroll.clientWidth / 2;
+    sScroll.scrollTop = fy * sScroll.scrollHeight - sScroll.clientHeight / 2;
+    updateMore();
+}
+
+function buildSheetStrip(){
+    sStripIn.innerHTML = '';
+    sThumbs = sheets.map((s, i) => {
+        const btn = el('button', 'v-thumb sh');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', s.title);
+        const img = new Image();
+        img.alt = '';
+        img.loading = 'lazy';
+        const c = s.crop || { w: 100, l: 0, t: 0 };
+        img.style.setProperty('--w', c.w + '%');
+        img.style.setProperty('--l', c.l + '%');
+        img.style.setProperty('--t', c.t + '%');
+        img.src = sheetThumb(s.id);
+        btn.appendChild(img);
+        btn.addEventListener('click', () => goSheet(i));
+        sStripIn.appendChild(btn);
+        return btn;
+    });
+}
+
+function showSheet(){
+    const s = sheets[sIndex];
+    sKicker.textContent = s.kicker;
+    sTitle.textContent = s.title;
+    sCur.textContent = pad2(sIndex + 1);
+    sTot.textContent = '/ ' + pad2(sheets.length);
+    sThumbs.forEach((t, i) => t.classList.toggle('on', i === sIndex));
+
+    if (zoomed) setZoom(false);
+    sScroll.scrollTo(0, 0);
+    sImg.classList.remove('on');
+    sImg.onload = () => {
+        sImg.classList.add('on');
+        updateMore();
+    };
+    sImg.alt = s.title;
+    sImg.width = s.w;
+    sImg.height = s.h;
+    sImg.src = sheetThumb(s.id);
+    updateMore();
+
+    const id = s.id;
+    makeImg(sheetBig(id), () => {
+        if (sheets[sIndex].id === id) sImg.src = sheetBig(id);
+    });
+}
+
+function openSheet(i){
+    sIndex = i;
+    if (!sheetOpen) {
+        sheetOpen = true;
+        sheetEl.hidden = false;
+        document.body.classList.add('viewing');
+    }
+    showSheet();
+}
+
+function closeSheetUI(){
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    sheetEl.hidden = true;
+    document.body.classList.remove('viewing');
+}
+
+function goSheet(i){
+    const next = (i + sheets.length) % sheets.length;
+    history.replaceState(history.state, '', '#worlds/' + (next + 1));
+    sIndex = next;
+    showSheet();
 }
 
 function layoutFit(){
@@ -326,12 +459,58 @@ document.querySelectorAll('[data-act]').forEach(link => {
 });
 
 goAlbums.addEventListener('click', () => go('#albums'));
+goWorlds.addEventListener('click', () => go('#worlds'));
+
+document.querySelectorAll('[data-sheet]').forEach(btn => {
+    btn.addEventListener('click', () => go('#worlds/' + btn.dataset.sheet));
+});
+
+document.getElementById('sClose').addEventListener('click', closeSheet);
+document.getElementById('sPrev').addEventListener('click', () => goSheet(sIndex - 1));
+document.getElementById('sNext').addEventListener('click', () => goSheet(sIndex + 1));
+sZoom.addEventListener('click', () => setZoom(!zoomed));
+sScroll.addEventListener('scroll', updateMore, { passive: true });
 
 document.addEventListener('keydown', e => {
+    if (sheetOpen) {
+        if (e.key === 'Escape') closeSheet();
+        else if (e.key === 'ArrowLeft') goSheet(sIndex - 1);
+        else if (e.key === 'ArrowRight') goSheet(sIndex + 1);
+        return;
+    }
     if (!viewerOpen) return;
     if (e.key === 'Escape') closeViewer();
     else if (e.key === 'ArrowLeft') goPhoto(curIndex - 1);
     else if (e.key === 'ArrowRight') goPhoto(curIndex + 1);
+});
+
+let tapTime = 0;
+let tapX = 0;
+let tapY = 0;
+let downX = 0;
+let downY = 0;
+sScroll.addEventListener('pointerdown', e => {
+    downX = e.clientX;
+    downY = e.clientY;
+});
+sScroll.addEventListener('pointerup', e => {
+    const dx = e.clientX - downX;
+    const dy = e.clientY - downY;
+    if (!zoomed && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        tapTime = 0;
+        goSheet(sIndex + (dx < 0 ? 1 : -1));
+        return;
+    }
+    if (Math.hypot(dx, dy) > 10) return;
+    if (e.timeStamp - tapTime < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) {
+        tapTime = 0;
+        const r = sImg.getBoundingClientRect();
+        setZoom(!zoomed, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    } else {
+        tapTime = e.timeStamp;
+        tapX = e.clientX;
+        tapY = e.clientY;
+    }
 });
 
 let swipeX = 0;
@@ -353,16 +532,23 @@ vStage.addEventListener('pointercancel', () => { swipeId = null; });
 
 window.addEventListener('resize', () => {
     if (viewerOpen) layoutFit();
+    if (sheetOpen) updateMore();
 });
 window.addEventListener('popstate', route);
 
-fetch('data/gallery.json')
+const worldsData = fetch('data/worlds.json')
     .then(res => res.json())
-    .then(data => {
+    .catch(() => ({ sheets: [] }));
+
+Promise.all([fetch('data/gallery.json').then(res => res.json()), worldsData])
+    .then(([data, worlds]) => {
         albums = data.albums;
+        sheets = worlds.sheets;
         statAlbums.textContent = String(albums.length);
         statPhotos.textContent = String(albums.reduce((sum, a) => sum + a.images.length, 0));
+        if (sheets.length) statSheets.textContent = String(sheets.length);
         renderAlbums();
+        buildSheetStrip();
         route();
     })
     .catch(() => {

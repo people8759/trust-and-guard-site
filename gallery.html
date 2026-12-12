@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Iansui&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@300;400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/character.css?v=6">
-    <link rel="stylesheet" href="css/gallery.css?v=2">
+    <link rel="stylesheet" href="css/gallery.css?v=3">
 </head>
 <body>
 <main class="page" id="page">
@@ -109,23 +109,92 @@
                 </span>
             </button>
 
-            <div class="entry soon" aria-disabled="true">
-                <span class="e-banner worlds"><i></i><i></i></span>
+            <button class="entry" id="goWorlds" type="button">
+                <span class="e-banner sheets">
+                    <img src="images/worlds/t/2.jpg" alt="" loading="lazy">
+                    <img src="images/worlds/t/3.jpg" alt="" loading="lazy">
+                </span>
                 <span class="e-text">
                     <span class="e-info">
                         <span class="e-kicker">ALTERNATE WORLDS</span>
                         <span class="e-title">不同世界觀下的兩人</span>
                         <span class="e-meta">
-                            <span class="cnt"><em>COMING SOON</em></span>
+                            <span class="cnt"><b>2</b><em>WORLDS</em></span>
+                            <span class="cnt"><b id="statSheets">3</b><em>SHEETS</em></span>
                         </span>
                     </span>
                     <span class="e-arrow">→</span>
                 </span>
-            </div>
+            </button>
         </section>
 
         <footer class="foot">
             <a href="index.html">← 回到首頁</a>
+            <small>此網頁為同人作品，角色版權屬鷹角網路所有</small>
+        </footer>
+    </section>
+
+    <section class="view" id="viewWorlds" hidden>
+        <header class="topbar">
+            <a class="back" href="#" data-act="intro">←</a>
+            <span class="kicker">ALTERNATE WORLDS</span>
+            <span class="page-title">回憶錄</span>
+        </header>
+
+        <section class="head">
+            <p class="head-kicker">ALTERNATE WORLDS</p>
+            <h1 class="head-title worlds-title">不同世界觀下的兩人</h1>
+            <p class="meta"><span class="num">2</span><span class="lb">WORLDS</span></p>
+        </section>
+
+        <section class="w-sec">
+            <h2 class="list-title"><span class="cn">總覽</span><span class="en">Overview</span></h2>
+            <button class="w-ov" type="button" data-sheet="1" aria-label="兩個世界觀的簡介，點擊放大">
+                <img src="images/worlds/t/1.jpg" alt="兩個世界觀的簡介" loading="lazy">
+                <span class="chip"><i>+</i><b>點擊放大</b></span>
+            </button>
+        </section>
+
+        <section class="w-sec profiles">
+            <h2 class="list-title"><span class="cn">設定表</span><span class="en">Profiles</span></h2>
+
+            <div class="wd a">
+                <i class="off"></i>
+                <button class="paper" type="button" data-sheet="2" aria-label="原世界觀設定表">
+                    <img src="images/worlds/t/2.jpg" alt="" loading="lazy">
+                </button>
+                <div class="lbk">
+                    <div class="info">
+                        <div class="idx"><span>01</span><i></i></div>
+                        <p class="t">原世界觀</p>
+                        <p class="en">ORIGINAL WORLD</p>
+                        <p class="main">一起工作的戀人</p>
+                        <p class="sub">公開領導人 × 戰術指揮官</p>
+                    </div>
+                    <button class="w-open" type="button" data-sheet="2"><b>查看設定表</b><i>→</i></button>
+                </div>
+            </div>
+
+            <div class="wd b">
+                <i class="off"></i>
+                <button class="paper" type="button" data-sheet="3" aria-label="學PA世界觀設定表">
+                    <img src="images/worlds/t/3.jpg" alt="" loading="lazy">
+                </button>
+                <div class="lbk">
+                    <div class="info">
+                        <div class="idx"><span>02</span><i></i></div>
+                        <p class="t">學PA世界觀</p>
+                        <p class="en">SCHOOL AU</p>
+                        <p class="main">互相照應的對象</p>
+                        <p class="sub">同居人、學妹 × 學長</p>
+                    </div>
+                    <button class="w-open" type="button" data-sheet="3"><b>查看設定表</b><i>→</i></button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <a href="#" data-act="intro">← 回到簡介</a>
             <small>此網頁為同人作品，角色版權屬鷹角網路所有</small>
         </footer>
     </section>
@@ -208,7 +277,36 @@
     </div>
 </div>
 
+<div class="viewer" id="sheet" role="dialog" aria-modal="true" aria-label="設定表檢視" hidden>
+    <div class="v-page">
+        <header class="topbar">
+            <button class="back" id="sClose" type="button" aria-label="關閉">×</button>
+            <span class="kicker" id="sKicker"></span>
+            <span class="page-title" id="sTitle"></span>
+        </header>
+
+        <div class="s-stage" id="sStage">
+            <div class="s-scroll" id="sScroll">
+                <img id="sImg" alt="">
+            </div>
+            <button class="chip s-zoom" id="sZoom" type="button" aria-label="放大"><i id="sZoomIcon">+</i><b id="sZoomText">放大</b></button>
+        </div>
+
+        <div class="v-controls">
+            <button class="v-nav" id="sPrev" type="button" aria-label="上一張">
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M7 1L1 7L7 13" stroke="#d9c7a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="v-count"><span class="cur" id="sCur"></span><span class="tot" id="sTot"></span></div>
+            <button class="v-nav" id="sNext" type="button" aria-label="下一張">
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1L7 7L1 13" stroke="#d9c7a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+
+        <div class="v-strip"><div class="v-strip-in" id="sStripIn"></div></div>
+    </div>
+</div>
+
 <audio id="bgm" src="audio/theme.mp3" loop preload="none"></audio>
-<script src="js/gallery.js?v=2"></script>
+<script src="js/gallery.js?v=3"></script>
 </body>
 </html>
