@@ -6,16 +6,133 @@
     <title>回憶錄 | Trust and Guard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Iansui&family=Noto+Sans+TC:wght@300;400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Iansui&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@300;400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/character.css?v=6">
-    <link rel="stylesheet" href="css/gallery.css?v=1">
+    <link rel="stylesheet" href="css/gallery.css?v=2">
 </head>
 <body>
 <main class="page" id="page">
 
-    <section class="view" id="viewAlbums">
+    <section class="view" id="viewIntro">
         <header class="topbar">
             <a class="back" href="index.html">←</a>
+            <span class="kicker">GALLERY</span>
+            <span class="page-title">回憶錄</span>
+        </header>
+
+        <section class="hero">
+            <div class="hero-art"></div>
+            <div class="hero-shade"></div>
+            <i class="hc tl"></i>
+            <i class="hc tr"></i>
+            <i class="hc bl"></i>
+            <i class="hc br"></i>
+            <div class="hero-in">
+                <div class="hero-top">
+                    <p class="hero-kicker">TRUST &amp; GUARD</p>
+                    <h1 class="hero-title">互信組</h1>
+                    <p class="hero-sub">宇 <span>×</span> 阿米婭</p>
+                </div>
+                <div class="hero-bot">
+                    <p class="hero-lb">代表句</p>
+                    <p class="hero-quote">漫漫長路，與你同行。</p>
+                    <i class="hero-rule"></i>
+                    <p class="hero-lb">夢向起始日</p>
+                    <p class="hero-since">2022.01.01</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="rep">
+            <div class="rep-head"><span>REPRESENTS</span><i></i></div>
+
+            <div class="comp a">
+                <i class="off"></i>
+                <span class="ph big"><img src="images/intro/rep-cat.jpg" alt="黑貓" loading="lazy"></span>
+                <i class="cut"></i>
+                <span class="ph small"><img src="images/intro/rep-rabbit.jpg" alt="兔子" loading="lazy"></span>
+                <div class="lbk">
+                    <div class="idx"><span>01</span><i></i></div>
+                    <p class="nm">代表動物</p>
+                </div>
+            </div>
+
+            <div class="comp b">
+                <i class="off"></i>
+                <span class="ph big"><img src="images/intro/rep-violin.jpg" alt="小提琴" loading="lazy"></span>
+                <i class="cut"></i>
+                <span class="ph small"><img src="images/intro/rep-chess.jpg" alt="西洋棋" loading="lazy"></span>
+                <div class="lbk">
+                    <div class="idx"><span>02</span><i></i></div>
+                    <p class="nm">代表物</p>
+                </div>
+            </div>
+
+            <div class="comp a">
+                <i class="off"></i>
+                <span class="ph big"><img src="images/intro/rep-asters.jpg" alt="紫苑" loading="lazy"></span>
+                <i class="cut"></i>
+                <span class="ph small"><img src="images/intro/rep-daisies.jpg" alt="白晶菊" loading="lazy"></span>
+                <div class="lbk">
+                    <div class="idx"><span>03</span><i></i></div>
+                    <p class="nm">代表花</p>
+                    <p class="vl">紫苑/白晶菊</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mode">
+            <div class="mode-card">
+                <div class="mode-head"><i></i><span>互動模式</span><i></i></div>
+                <p class="mode-val">溫柔鄰家哥哥男 <span>×</span> 溫柔體貼妹妹女</p>
+            </div>
+        </section>
+
+        <section class="enter">
+            <h2 class="list-title"><span class="cn">進入</span><span class="en">Enter</span></h2>
+
+            <button class="entry" id="goAlbums" type="button">
+                <span class="e-banner">
+                    <img src="images/gallery/t/001.jpg" alt="" loading="lazy">
+                    <img src="images/gallery/t/036.jpg" alt="" loading="lazy">
+                </span>
+                <span class="e-text">
+                    <span class="e-info">
+                        <span class="e-kicker">ALBUMS</span>
+                        <span class="e-title">相簿</span>
+                        <span class="e-meta">
+                            <span class="cnt"><b id="statAlbums">7</b><em>ALBUMS</em></span>
+                            <span class="cnt"><b id="statPhotos">112</b><em>PHOTOS</em></span>
+                        </span>
+                    </span>
+                    <span class="e-arrow">→</span>
+                </span>
+            </button>
+
+            <div class="entry soon" aria-disabled="true">
+                <span class="e-banner worlds"><i></i><i></i></span>
+                <span class="e-text">
+                    <span class="e-info">
+                        <span class="e-kicker">ALTERNATE WORLDS</span>
+                        <span class="e-title">不同世界觀下的兩人</span>
+                        <span class="e-meta">
+                            <span class="cnt"><em>COMING SOON</em></span>
+                        </span>
+                    </span>
+                    <span class="e-arrow">→</span>
+                </span>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <a href="index.html">← 回到首頁</a>
+            <small>此網頁為同人作品，角色版權屬鷹角網路所有</small>
+        </footer>
+    </section>
+
+    <section class="view" id="viewAlbums" hidden>
+        <header class="topbar">
+            <a class="back" href="#" data-act="intro">←</a>
             <span class="kicker">GALLERY</span>
             <span class="page-title">回憶錄</span>
         </header>
@@ -92,6 +209,6 @@
 </div>
 
 <audio id="bgm" src="audio/theme.mp3" loop preload="none"></audio>
-<script src="js/gallery.js?v=1"></script>
+<script src="js/gallery.js?v=2"></script>
 </body>
 </html>

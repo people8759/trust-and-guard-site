@@ -7,8 +7,12 @@ const pad3 = n => String(n).padStart(3, '0');
 const bigSrc = n => 'images/gallery/' + pad3(n) + '.jpg';
 const thumbSrc = n => 'images/gallery/t/' + pad3(n) + '.jpg';
 
+const viewIntro = document.getElementById('viewIntro');
 const viewAlbums = document.getElementById('viewAlbums');
 const viewAlbum = document.getElementById('viewAlbum');
+const goAlbums = document.getElementById('goAlbums');
+const statAlbums = document.getElementById('statAlbums');
+const statPhotos = document.getElementById('statPhotos');
 const albumsEl = document.getElementById('albums');
 const gridEl = document.getElementById('grid');
 const albumKicker = document.getElementById('albumKicker');
@@ -34,8 +38,17 @@ let curAlbum = null;
 let curIndex = 0;
 let viewerOpen = false;
 let viewerFor = null;
-let listScroll = 0;
 let thumbs = [];
+
+const VIEWS = { intro: viewIntro, albums: viewAlbums, album: viewAlbum };
+const DEPTH = { intro: 0, albums: 1, album: 2 };
+const scrolls = {};
+let curView = 'intro';
+
+if (/^#(albums|a\d)/.test(location.hash)) {
+    viewIntro.hidden = true;
+    curView = null;
+}
 
 function el(tag, cls, text){
     const node = document.createElement(tag);
@@ -149,42 +162,43 @@ function renderAlbum(a){
 }
 
 function parseHash(){
+    if (location.hash === '#albums') return { view: 'albums', album: null, pos: 0 };
     const m = location.hash.match(/^#a(\d+)(?:\/(\d+))?$/);
-    if (!m) return { album: null, pos: 0 };
+    if (!m) return { view: 'intro', album: null, pos: 0 };
     const album = albums.find(x => x.id === Number(m[1]));
-    if (!album) return { album: null, pos: 0 };
+    if (!album) return { view: 'intro', album: null, pos: 0 };
     let pos = m[2] ? Number(m[2]) : 0;
     if (pos < 1 || pos > album.images.length) pos = 0;
-    return { album, pos };
+    return { view: 'album', album, pos };
+}
+
+function showView(name){
+    if (name === curView) return;
+    const prev = curView;
+    const up = prev !== null && DEPTH[name] < DEPTH[prev];
+    if (prev !== null) {
+        scrolls[prev] = window.scrollY;
+        VIEWS[prev].hidden = true;
+    }
+    VIEWS[name].hidden = false;
+    curView = name;
+    window.scrollTo(0, up ? (scrolls[name] || 0) : 0);
 }
 
 function route(){
-    const { album, pos } = parseHash();
-    if (!album) {
+    const { view, album, pos } = parseHash();
+    if (view !== 'album') {
         closeViewerUI();
-        showAlbums();
+        showView(view);
         return;
     }
-    showAlbum(album);
+    const changed = curAlbum !== album;
+    if (changed) renderAlbum(album);
+    const was = curView;
+    showView('album');
+    if (changed && was === 'album') window.scrollTo(0, 0);
     if (pos) openViewer(pos - 1);
     else closeViewerUI();
-}
-
-function showAlbums(){
-    if (!viewAlbums.hidden) return;
-    viewAlbum.hidden = true;
-    viewAlbums.hidden = false;
-    window.scrollTo(0, listScroll);
-}
-
-function showAlbum(a){
-    const fromList = !viewAlbums.hidden;
-    if (fromList) listScroll = window.scrollY;
-    const changed = curAlbum !== a;
-    if (changed) renderAlbum(a);
-    viewAlbums.hidden = true;
-    viewAlbum.hidden = false;
-    if (fromList || changed) window.scrollTo(0, 0);
 }
 
 function go(hash){
@@ -192,12 +206,12 @@ function go(hash){
     route();
 }
 
-function back(){
+function up(target){
     if (history.state && history.state.g) {
         history.back();
         return;
     }
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(null, '', target ? '#' + target : location.pathname + location.search);
     route();
 }
 
@@ -304,12 +318,14 @@ document.getElementById('vClose').addEventListener('click', closeViewer);
 document.getElementById('vPrev').addEventListener('click', () => goPhoto(curIndex - 1));
 document.getElementById('vNext').addEventListener('click', () => goPhoto(curIndex + 1));
 
-document.querySelectorAll('[data-act="albums"]').forEach(link => {
+document.querySelectorAll('[data-act]').forEach(link => {
     link.addEventListener('click', e => {
         e.preventDefault();
-        back();
+        up(link.dataset.act === 'albums' ? 'albums' : '');
     });
 });
+
+goAlbums.addEventListener('click', () => go('#albums'));
 
 document.addEventListener('keydown', e => {
     if (!viewerOpen) return;
@@ -344,6 +360,8 @@ fetch('data/gallery.json')
     .then(res => res.json())
     .then(data => {
         albums = data.albums;
+        statAlbums.textContent = String(albums.length);
+        statPhotos.textContent = String(albums.reduce((sum, a) => sum + a.images.length, 0));
         renderAlbums();
         route();
     })
