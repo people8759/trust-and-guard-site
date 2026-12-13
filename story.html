@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Iansui&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@300;400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/character.css?v=6">
-    <link rel="stylesheet" href="css/story.css?v=1">
+    <link rel="stylesheet" href="css/story.css?v=2">
 </head>
 <body>
 <main class="page">
@@ -25,45 +25,24 @@
         <p class="head-lead">選擇一個章節，開始閱讀。</p>
     </section>
 
-    <section class="chapters">
-
-        <article class="chapter c1">
-            <div class="cover">
-                <img src="images/story-ch1.jpg" alt="" width="624" height="645">
-                <span class="num">01</span>
-            </div>
-            <div class="info">
-                <p class="ch-kicker">CHAPTER 01</p>
-                <h2 class="ch-title"><span class="cn">初遇</span><span class="en">First Encounter</span></h2>
-                <p class="ch-desc">時間線為巴別塔時期（含前文明關係者+我流解讀）。</p>
-                <div class="ch-actions">
-                    <p class="ch-credit"><span class="lb">ARTIST</span><span class="nm">果糖</span></p>
-                    <a class="start" href="reader.html?c=1">開始閱讀<span aria-hidden="true">→</span></a>
+    <section class="folder" id="folder">
+        <i class="fl fl2" aria-hidden="true"></i>
+        <i class="fl fl1" aria-hidden="true"></i>
+        <div class="fbody" id="fbody">
+            <header class="fhead">
+                <div>
+                    <p class="f-kicker" id="fKicker"></p>
+                    <h2 class="f-title" id="fTitle"></h2>
                 </div>
-            </div>
-            <span class="corners" aria-hidden="true"></span>
-        </article>
-
-        <article class="chapter c2">
-            <div class="cover">
-                <img src="images/story-ch2.jpg" alt="" width="624" height="524">
-                <span class="num">02</span>
-            </div>
-            <div class="info">
-                <p class="ch-kicker">CHAPTER 02</p>
-                <h2 class="ch-title"><span class="cn">後期重逢</span><span class="en">Reunion</span></h2>
-                <p class="ch-desc">現階段主線劇情（含我流解讀）。</p>
-                <div class="ch-actions">
-                    <p class="ch-credit"><span class="lb">ARTIST</span><span class="nm">果糖</span></p>
-                    <a class="start" href="reader.html?c=2">開始閱讀<span aria-hidden="true">→</span></a>
-                </div>
-            </div>
-            <span class="corners" aria-hidden="true"></span>
-        </article>
-
+                <p class="f-count" id="fCount"></p>
+            </header>
+            <div class="f-rule"></div>
+            <div class="f-cards" id="fCards"></div>
+        </div>
+        <div class="f-tabs" id="fTabs" role="tablist" aria-label="故事分類"></div>
     </section>
 
-    <p class="story-hint">兩個章節可以自由選擇，不需要依序閱讀。</p>
+    <p class="story-hint" id="hint" hidden></p>
 
     <footer class="foot">
         <a href="index.html">← 回到首頁</a>
@@ -72,6 +51,6 @@
 
 </main>
 <audio id="bgm" src="audio/theme.mp3" loop preload="none"></audio>
-<script src="js/story.js?v=1"></script>
+<script src="js/story.js?v=2"></script>
 </body>
 </html>

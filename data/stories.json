@@ -1,0 +1,100 @@
+{
+    "tags": [
+        {
+            "id": "start",
+            "index": "01",
+            "label": "起點站",
+            "kicker": "STARTING POINT",
+            "cards": [
+                {
+                    "num": "01",
+                    "title": "初遇",
+                    "en": "First Encounter",
+                    "synopsis": "時間線為巴別塔時期（含前文明關係者+我流解讀）。",
+                    "credits": [{ "label": "ARTIST", "name": "果糖" }],
+                    "cover": "images/story/cover-c1.jpg",
+                    "href": "reader.html?c=1"
+                },
+                {
+                    "num": "02",
+                    "title": "後期重逢",
+                    "en": "Reunion",
+                    "synopsis": "現階段主線劇情（含我流解讀）。",
+                    "credits": [{ "label": "ARTIST", "name": "果糖" }],
+                    "cover": "images/story/cover-c2.jpg",
+                    "href": "reader.html?c=2",
+                    "ch": 300,
+                    "iy": 246,
+                    "fade": [42.9, 51.2, 58.6]
+                }
+            ]
+        },
+        {
+            "id": "selection",
+            "index": "02",
+            "label": "選篇",
+            "kicker": "SELECTIONS",
+            "cards": [
+                {
+                    "num": "01",
+                    "title": "金木犀",
+                    "en": "Osmanthus",
+                    "synopsis": "那一株於溫室中不斷成長的橘紅色，為弔念何人而生。",
+                    "cover": "images/story/cover-s1.jpg",
+                    "href": "novel.html?id=s1"
+                },
+                {
+                    "num": "02",
+                    "title": "2nd Anniversary",
+                    "latin": true,
+                    "synopsis": "人與人之間的距離感已是不同於以往的曖昧不明，再者是互相扶持與改變對方的生活。",
+                    "cover": "images/story/cover-s2.jpg",
+                    "href": "novel.html?id=s2"
+                },
+                {
+                    "num": "03",
+                    "title": "七夕",
+                    "en": "Double Seventh Festival",
+                    "synopsis": "「我想去海邊散散心，不知道我的小領導人小姐願不願意陪我一起去呢……。」",
+                    "cover": "images/story/cover-s3.jpg",
+                    "href": "novel.html?id=s3"
+                }
+            ]
+        },
+        {
+            "id": "friends",
+            "index": "03",
+            "label": "短篇友人創作",
+            "kicker": "FRIENDS' STORIES",
+            "cards": [
+                {
+                    "num": "01",
+                    "synopsis": "「不知道我有沒有這個榮幸，請妳跳一支舞？」",
+                    "credits": [
+                        { "label": "AUTHOR", "name": "半夏七里" },
+                        { "label": "ARTIST", "name": "五月雨" }
+                    ],
+                    "cover": "images/story/cover-f1.jpg",
+                    "href": "novel.html?id=f1"
+                },
+                {
+                    "num": "02",
+                    "synopsis": "他們是彼此的珍寶，這點無庸置疑。這一刻是，想必在無法窺探的未來也會是。",
+                    "credits": [{ "label": "AUTHOR", "name": "塔恩" }],
+                    "cover": "images/story/cover-f2.jpg",
+                    "href": "novel.html?id=f2"
+                },
+                {
+                    "num": "03",
+                    "synopsis": "配合無間的樂音似是一串特殊的代碼，在心尖上解出了完美的語句，成為纏繞彼此的弦。",
+                    "credits": [
+                        { "label": "AUTHOR", "name": "路暮暮" },
+                        { "label": "ARTIST", "name": "暮晨" }
+                    ],
+                    "cover": "images/story/cover-f3.jpg",
+                    "href": "novel.html?id=f3"
+                }
+            ]
+        }
+    ]
+}
